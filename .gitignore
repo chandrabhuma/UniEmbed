@@ -1,0 +1,48 @@
+
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE
+.vscode/
+.idea/
+
+# Model checkpoints and weights
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+
+# Datasets
+dataset/
+datasets/
+data/
+
+# Generated embeddings and outputs
+output/
+outputs/
+*.npy
+
+# Environment variables
+.env
+
+# OS files
+.DS_Store
+Thumbs.db
