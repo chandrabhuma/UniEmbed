@@ -1,68 +1,183 @@
+# UniEmbed
+
+### 🚀 A Unified Framework for Image Embedding Extraction
 
 # UniEmbed
 
-### A Unified Framework for Image Embedding Extraction
+### 🚀 A Unified Framework for Image Embedding Extraction
 
-UniEmbed is a Python framework for extracting image embeddings using different pretrained deep learning vision encoders through a common and simple API.
+<p align="center">
+  <a href="https://www.python.org/">
+    <img src="https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white" alt="Python 3.10+"/>
+  </a>
+  <a href="https://pytorch.org/">
+    <img src="https://img.shields.io/badge/PyTorch-2.0%2B-ee4c2c?logo=pytorch&logoColor=white" alt="PyTorch 2.0+"/>
+  </a>
+  <a href="https://github.com/chandrabhuma/UniEmbed">
+    <img src="https://img.shields.io/badge/Encoders-TIMM%20%7C%20CLIP%20%7C%20DINOv2-6f42c1" alt="Supported Encoders"/>
+  </a>
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/License-MIT-green.svg" alt="MIT License"/>
+  </a>
+  <img src="https://img.shields.io/badge/Version-0.1.0-orange" alt="Version 0.1.0"/>
+</p>
+**UniEmbed** is a unified Python framework for extracting image embeddings from diverse pretrained deep learning vision encoders through a common, simple, and extensible API.
 
-It brings together CNN-based models, Vision Transformers, vision-language models, and self-supervised visual encoders.
+It integrates CNN architectures, Vision Transformers, vision-language models, and self-supervised visual encoders into a single framework, allowing researchers and developers to generate meaningful image representations without implementing model-specific feature extraction pipelines.
 
-## Features
+Whether you are working with conventional image classification, transfer learning, representation learning, or downstream machine learning, UniEmbed provides a consistent interface for obtaining image embeddings.
 
-- Unified API for multiple vision encoder families.
-- Supports TIMM, OpenCLIP, and DINOv2.
-- Automatic GPU/CPU device selection.
-- Model-specific image preprocessing.
-- Optional L2 normalization of embeddings.
-- Configurable DINOv2 pooling (CLS and mean-patch).
-- Model and pretrained-weight discovery.
-- Model configuration inspection.
-- Saves embeddings, labels, class names, image paths, and metadata.
-- Compatible with downstream machine learning classifiers.
+---
 
-## Supported Encoder Families
+## ✨ Key Features
 
-| Encoder family | Framework | Example models |
-|---|---|---|
-| TIMM | timm | ResNet50, EfficientNet, ViT |
-| CLIP | OpenCLIP | ViT-B-32, ViT-L-14 |
-| DINOv2 | Transformers | DINOv2-Small, Base, Large |
+- 🔗 **Unified API:** A common interface for extracting embeddings from multiple vision encoder families.
+- 🧠 **Multiple Encoder Families:** Supports TIMM, OpenCLIP, and DINOv2.
+- ⚡ **GPU and CPU Support:** Automatic device selection with CUDA support.
+- 🖼️ **Model-Specific Preprocessing:** Uses the appropriate preprocessing configuration for each encoder.
+- 📐 **Flexible Embeddings:** Preserves the native embedding dimensions of individual models.
+- 🎯 **L2 Normalization:** Optional normalization of extracted feature vectors.
+- 🔬 **Configurable Pooling:** Supports CLS-token and mean-patch pooling for DINOv2.
+- 🔍 **Model Discovery:** Explore available model architectures and pretrained weights.
+- 📊 **Model Inspection:** Retrieve model configuration and embedding dimensionality.
+- 💾 **Embedding Storage:** Save embeddings, labels, class names, image paths, and metadata.
+- 🔄 **Downstream Compatibility:** Integrates with traditional machine learning classifiers and other analysis pipelines.
+- 🧩 **Lazy Dependency Loading:** Loads optional encoder frameworks when required.
 
-The embedding dimension depends on the selected model.
+---
 
-## Installation
+## 🧩 Supported Encoder Families
 
-First install PyTorch with the appropriate CPU or CUDA configuration.
+UniEmbed currently integrates three major pretrained vision encoder ecosystems.
 
-Then install UniEmbed:
+| Encoder family                | Framework                 | Example architectures                 |
+| ----------------------------- | ------------------------- | ------------------------------------- |
+| CNNs and Vision Transformers  | TIMM                      | ResNet50, EfficientNet, ConvNeXt, ViT |
+| Vision-Language Models        | OpenCLIP                  | ViT-B-32, ViT-L-14                    |
+| Self-Supervised Vision Models | Hugging Face Transformers | DINOv2-Small, Base, Large             |
+
+**Important:** The embedding dimension depends on the selected architecture. UniEmbed does not force different encoders into a common dimensionality.
+
+---
+
+## 📦 Installation
+
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/chandrabhuma/UniEmbed.git
 cd UniEmbed
-pip install -e .
 ```
 
-Alternatively, install dependencies using:
+### 2. Install PyTorch
+
+Install PyTorch and Torchvision with the appropriate CPU or CUDA configuration for your system.
+
+Refer to the official installation instructions:
+
+[https://pytorch.org/get-started/locally/](https://pytorch.org/get-started/locally/)
+
+### 3. Install UniEmbed
+
+Install the encoder family you intend to use.
+
+**TIMM encoders**
 
 ```bash
-pip install -r requirements.txt
+pip install -e ".[timm]"
 ```
 
-## Quick Start
+**CLIP / OpenCLIP encoders**
 
-Organize your image dataset using class-specific folders:
+```bash
+pip install -e ".[clip]"
+```
+
+**DINOv2 encoders**
+
+```bash
+pip install -e ".[dino]"
+```
+
+**Install all supported encoder dependencies**
+
+```bash
+pip install -e ".[all]"
+```
+
+For development and testing:
+
+```bash
+pip install -e ".[all,dev]"
+```
+
+The `requirements.txt` file contains the core dependencies. Encoder-specific frameworks are installed through optional extras.
+
+---
+
+## 🚀 Quick Start
+
+UniEmbed expects an image dataset organized into class-specific directories, following the `torchvision.datasets.ImageFolder` convention.
+
+### Dataset organization
 
 ```text
 dataset/
+│
 ├── class_1/
 │   ├── image1.jpg
-│   └── image2.jpg
+│   ├── image2.jpg
+│   └── image3.jpg
+│
 ├── class_2/
-│   ├── image3.jpg
-│   └── image4.jpg
+│   ├── image1.jpg
+│   └── image2.jpg
+│
+└── class_3/
+    ├── image1.jpg
+    └── image2.jpg
 ```
 
-Extract embeddings using TIMM:
+### Extract embeddings using TIMM
+
+```python
+from uniembed import ImageEmbedder
+
+# Initialize the embedding extractor
+embedder = ImageEmbedder(
+    model_name="resnet50",
+    encoder_type="timm",
+    pretrained=True,
+    device="auto"
+)
+
+# Extract image embeddings
+X, y = embedder.extract(
+    dataset_path="dataset",
+    batch_size=32
+)
+
+print("Embedding shape:", X.shape)
+print("Labels shape:", y.shape)
+print("Classes:", embedder.class_names)
+```
+
+The returned variables are:
+
+- `X`: Image embedding matrix with shape `(N, D)`.
+- `y`: Integer-encoded class labels with shape `(N,)`.
+- `class_names`: Names of the dataset classes.
+- `image_paths`: Paths of the corresponding input images.
+
+Here, `N` denotes the number of images and `D` denotes the embedding dimension.
+
+---
+
+## 🖼️ Using Different Encoders
+
+### 1. TIMM
+
+TIMM provides a large collection of pretrained CNN and Vision Transformer architectures.
 
 ```python
 from uniembed import ImageEmbedder
@@ -74,18 +189,24 @@ embedder = ImageEmbedder(
     device="auto"
 )
 
-X, y = embedder.extract(
-    dataset_path="dataset",
-    batch_size=32
-)
+X, y = embedder.extract("dataset", batch_size=32)
 
-print(X.shape)
-print(y.shape)
+print("TIMM embeddings:", X.shape)
 ```
 
-## Using CLIP
+Other examples include:
+
+- `efficientnet_b0`
+- `convnext_tiny`
+- `vit_base_patch16_224`
+
+### 2. CLIP / OpenCLIP
+
+CLIP image encoders provide image representations learned through image-text contrastive training.
 
 ```python
+from uniembed import ImageEmbedder
+
 embedder = ImageEmbedder(
     model_name="ViT-B-32-quickgelu",
     encoder_type="clip",
@@ -94,12 +215,20 @@ embedder = ImageEmbedder(
     normalize=True
 )
 
-X, y = embedder.extract("dataset")
+X, y = embedder.extract("dataset", batch_size=32)
+
+print("CLIP embeddings:", X.shape)
 ```
 
-## Using DINOv2
+The `pretrained` argument specifies the OpenCLIP pretrained weight tag.
+
+### 3. DINOv2
+
+DINOv2 provides self-supervised visual representations that can be used for image classification and other downstream tasks.
 
 ```python
+from uniembed import ImageEmbedder
+
 embedder = ImageEmbedder(
     model_name="facebook/dinov2-base",
     encoder_type="dino",
@@ -109,17 +238,39 @@ embedder = ImageEmbedder(
     device="auto"
 )
 
-X, y = embedder.extract("dataset")
+X, y = embedder.extract("dataset", batch_size=16)
+
+print("DINOv2 embeddings:", X.shape)
 ```
 
-DINOv2 supports two pooling strategies:
+#### DINOv2 pooling strategies
 
-- `cls`: Uses the CLS token representation.
-- `mean`: Averages patch-token representations.
+UniEmbed supports two pooling strategies:
 
-## Model Discovery
+| Strategy | Description                                                                    |
+| -------- | ------------------------------------------------------------------------------ |
+| `cls`    | Uses the CLS token representation.                                             |
+| `mean`   | Computes the mean of the patch-token representations, excluding the CLS token. |
 
-Discover available TIMM models:
+Example:
+
+```python
+embedder = ImageEmbedder(
+    model_name="facebook/dinov2-base",
+    encoder_type="dino",
+    pretrained=True,
+    pooling="mean",
+    device="auto"
+)
+```
+
+---
+
+## 🔍 Model Discovery
+
+UniEmbed provides model discovery utilities to explore available encoder architectures.
+
+### List TIMM models
 
 ```python
 from uniembed import list_models
@@ -132,19 +283,31 @@ models = list_models(
 print(models)
 ```
 
-Discover OpenCLIP architectures:
+### List OpenCLIP architectures
 
 ```python
-models = list_models(encoder_type="clip")
+models = list_models(
+    encoder_type="clip"
+)
+
+print(models)
 ```
 
-Discover DINOv2 model identifiers:
+### List DINOv2 model identifiers
 
 ```python
-models = list_models(encoder_type="dino")
+models = list_models(
+    encoder_type="dino"
+)
+
+print(models)
 ```
 
-## Pretrained Weight Discovery
+---
+
+## 🏷️ Pretrained Weight Discovery
+
+For OpenCLIP, UniEmbed provides a utility to explore available pretrained weight configurations.
 
 ```python
 from uniembed import list_pretrained_weights
@@ -157,9 +320,13 @@ weights = list_pretrained_weights(
 print(weights)
 ```
 
-## Model Inspection
+This returns available architecture and pretrained-tag combinations.
 
-Inspect the model configuration before extracting embeddings:
+---
+
+## 🔬 Model Inspection
+
+Inspect a model before extracting embeddings.
 
 ```python
 from uniembed import inspect_model
@@ -172,17 +339,42 @@ info = inspect_model(
 print(info)
 ```
 
-## Embedding Normalization
+The inspection utility provides information such as:
 
-L2 normalization can be enabled using:
+- Encoder family.
+- Model name.
+- Embedding dimension.
+- Selected computational device.
+- Preprocessing configuration.
+- Model-specific pooling information, where applicable.
+
+Note that model inspection may load pretrained weights.
+
+---
+
+## 📐 Embedding Normalization
+
+UniEmbed supports optional L2 normalization of extracted image embeddings.
+
+Enable normalization during initialization:
 
 ```python
-normalize=True
+embedder = ImageEmbedder(
+    model_name="resnet50",
+    encoder_type="timm",
+    normalize=True
+)
 ```
+
+When enabled, each embedding vector is normalized to unit L2 norm.
 
 By default, normalization is disabled.
 
-## Saving Embeddings
+---
+
+## 💾 Saving and Loading Embeddings
+
+After extracting embeddings, save the complete embedding bundle:
 
 ```python
 embedder.save("output/resnet50")
@@ -191,15 +383,16 @@ embedder.save("output/resnet50")
 The output directory contains:
 
 ```text
-output/resnet50/
-├── embeddings.npy
-├── labels.npy
-├── class_names.json
-├── image_paths.json
-└── metadata.json
+output/
+└── resnet50/
+    ├── embeddings.npy
+    ├── labels.npy
+    ├── class_names.json
+    ├── image_paths.json
+    └── metadata.json
 ```
 
-Load the saved embeddings:
+Load the saved embedding bundle:
 
 ```python
 from uniembed import load_embedding_bundle
@@ -208,28 +401,40 @@ data = load_embedding_bundle("output/resnet50")
 
 X = data["X"]
 y = data["y"]
+
 class_names = data["class_names"]
 image_paths = data["image_paths"]
 metadata = data["metadata"]
+
+print("Embedding shape:", X.shape)
+print("Number of classes:", len(class_names))
 ```
 
-## Downstream Classification
+This allows embeddings to be extracted once and reused across multiple downstream experiments without repeatedly loading the vision encoder.
 
-Extracted embeddings can be used with machine learning algorithms such as:
+---
 
-- Support Vector Machines (SVM)
-- Random Forest
-- Logistic Regression
-- K-Nearest Neighbors
-- Gradient Boosting
+## 📊 Downstream Machine Learning
 
-Example:
+The extracted embeddings can be used as input features for conventional machine learning algorithms.
+
+Potential applications include:
+
+- Support Vector Machines (SVM).
+- Random Forest.
+- Logistic Regression.
+- K-Nearest Neighbors (KNN).
+- Gradient Boosting.
+- Other classification and clustering algorithms.
+
+### Example: SVM classification
 
 ```python
 from sklearn.model_selection import train_test_split
 from sklearn.svm import SVC
-from sklearn.metrics import accuracy_score
+from sklearn.metrics import accuracy_score, classification_report
 
+# Split the extracted embeddings
 X_train, X_test, y_train, y_test = train_test_split(
     X,
     y,
@@ -238,18 +443,43 @@ X_train, X_test, y_train, y_test = train_test_split(
     stratify=y
 )
 
-classifier = SVC(kernel="rbf", C=10, gamma="scale")
+# Train an SVM classifier
+classifier = SVC(
+    kernel="rbf",
+    C=10,
+    gamma="scale"
+)
+
 classifier.fit(X_train, y_train)
 
+# Evaluate
 predictions = classifier.predict(X_test)
 
 print("Accuracy:", accuracy_score(y_test, predictions))
+print(classification_report(y_test, predictions))
 ```
 
-## Project Structure
+The same downstream classifier can be used to compare embeddings generated by different pretrained encoders.
+
+---
+
+## 🧪 Testing
+
+UniEmbed includes a test suite for validating core functionality.
+
+Run the tests using:
+
+```bash
+python -m pytest tests/ -v
+```
+
+---
+
+## 📁 Project Structure
 
 ```text
 UniEmbed/
+│
 ├── uniembed/
 │   ├── __init__.py
 │   ├── base.py
@@ -261,41 +491,95 @@ UniEmbed/
 │   ├── extractor.py
 │   ├── registry.py
 │   ├── inspection.py
+│   │
 │   └── encoders/
 │       ├── __init__.py
 │       ├── timm_encoder.py
 │       ├── clip_encoder.py
 │       └── dino_encoder.py
+│
 ├── examples/
+│   ├── timm_example.py
+│   ├── clip_example.py
+│   ├── dino_example.py
+│   └── compare_encoders.py
+│
 ├── tests/
+│   └── test_core.py
+│
 ├── pyproject.toml
 ├── requirements.txt
-└── README.md
+├── README.md
+├── LICENSE
+└── .gitignore
 ```
 
-## Testing
+---
 
-Run the test suite:
+## ⚙️ Requirements
 
-```bash
-python -m pytest tests/ -v
-```
+- Python 3.10 or later.
+- PyTorch 2.0 or later.
+- Torchvision 0.15 or later.
+- NumPy 1.24 or later.
+- tqdm 4.65 or later.
 
-## Requirements
+Optional encoder dependencies:
 
-- Python 3.10+
-- PyTorch
-- torchvision
-- TIMM
-- OpenCLIP
-- Transformers
-- NumPy
-- tqdm
+- TIMM 1.0 or later.
+- OpenCLIP 2.20 or later.
+- Transformers 4.40 or later.
 
-## License
+---
 
-MIT License.
+## 📜 License
 
-## Acknowledgements
+UniEmbed is released under the **MIT License**.
 
-UniEmbed builds upon the excellent open-source work of the TIMM, OpenCLIP, PyTorch, and Hugging Face Transformers communities.
+See the [LICENSE](LICENSE) file for details.
+
+---
+
+## 🙏 Acknowledgements
+
+UniEmbed builds upon the excellent open-source contributions of the following projects and communities:
+
+- [PyTorch](https://pytorch.org/)
+- [Torchvision](https://pytorch.org/vision/)
+- [TIMM](https://github.com/huggingface/pytorch-image-models)
+- [OpenCLIP](https://github.com/mlfoundations/open_clip)
+- [Hugging Face Transformers](https://github.com/huggingface/transformers)
+
+We acknowledge the developers and research communities behind these frameworks and pretrained vision models.
+
+---
+
+## 🤝 Contributing
+
+Contributions, suggestions, bug reports, and improvements are welcome.
+
+If you find UniEmbed useful or would like to contribute, feel free to open an issue or submit a pull request.
+
+---
+
+<p align="center">
+  <h3>🚀 UniEmbed</h3>
+  <b>One Interface. Multiple Vision Encoders. Unified Image Representations.</b>
+</p>
+
+<p align="center">
+  ⭐ If you find this project useful, please consider starring the repository!
+</p>
+
+<p align="center">
+  <a href="https://github.com/chandrabhuma/UniEmbed">
+    <img src="https://img.shields.io/badge/GitHub-UniEmbed-black?logo=github" alt="UniEmbed GitHub Repository"/>
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/chandrabhuma/UniEmbed/issues">Report an Issue</a> ·
+  <a href="https://github.com/chandrabhuma/UniEmbed">Explore Repository</a>
+</p>
+
+**GitHub Repository:** [https://github.com/chandrabhuma/UniEmbed](https://github.com/chandrabhuma/UniEmbed)
