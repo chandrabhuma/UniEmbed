@@ -202,7 +202,7 @@ Other examples include:
 
 ### 2. CLIP / OpenCLIP
 
-CLIP image encoders provide image representations learned through image-text contrastive training.
+CLIP image encoders provide image representations learned through image-text contrastive training. UniEmbed supports automatic pretrained weight selection as well as explicit pretrained-tag specification.
 
 ```python
 from uniembed import ImageEmbedder
@@ -210,7 +210,7 @@ from uniembed import ImageEmbedder
 embedder = ImageEmbedder(
     model_name="ViT-B-32-quickgelu",
     encoder_type="clip",
-    pretrained="openai",
+    pretrained=True,
     device="auto",
     normalize=True
 )
@@ -220,7 +220,25 @@ X, y = embedder.extract("dataset", batch_size=32)
 print("CLIP embeddings:", X.shape)
 ```
 
-The `pretrained` argument specifies the OpenCLIP pretrained weight tag.
+**Automatic pretrained-tag selection:** When `pretrained=True`, UniEmbed automatically selects an available pretrained tag. It prioritizes `openai` when available; otherwise, it selects the first available tag.
+
+**Explicit pretrained-tag selection:** Use `pretrained_tag` to specify a particular OpenCLIP weight tag.
+
+```python
+embedder = ImageEmbedder(
+    model_name="ViT-H-14-378-quickgelu",
+    encoder_type="clip",
+    pretrained=True,
+    pretrained_tag="dfn5b",
+    device="auto",
+    normalize=True
+)
+```
+
+The `pretrained_tag` argument is optional and applies only to CLIP encoders. If omitted, automatic selection is used. Set `pretrained=False` to initialize the model without pretrained weights.
+
+
+
 
 ### 3. DINOv2
 
