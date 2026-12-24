@@ -12,6 +12,7 @@ from .storage import save_embedding_bundle
 
 class ImageEmbedder:
 
+    
     def __init__(
         self,
         model_name="resnet50",
@@ -19,24 +20,38 @@ class ImageEmbedder:
         pretrained=True,
         device="auto",
         normalize=False,
-        pooling="cls"
+        pooling="cls",
+        pretrained_tag=None
     ):
 
         self.encoder_type = encoder_type
         self.normalize = normalize
+        self.pretrained_tag = pretrained_tag
 
+        if pretrained_tag is not None and encoder_type != "clip":
+            raise ValueError(
+                "pretrained_tag is currently supported only for CLIP encoders."
+            )
+
+        if pretrained_tag is not None and pretrained is False:
+            raise ValueError(
+                "Cannot specify pretrained_tag when pretrained=False."
+            )
         encoder_class = EncoderRegistry.get(encoder_type)
+
         encoder_kwargs = {
             "model_name": model_name,
             "pretrained": pretrained,
             "device": device
         }
 
+        if encoder_type == "clip" and pretrained_tag is not None:
+            encoder_kwargs["pretrained"] = pretrained_tag
+
         if encoder_type == "dino":
             encoder_kwargs["pooling"] = pooling
 
         self.encoder = encoder_class(**encoder_kwargs)
-        
 
         if not isinstance(self.encoder, BaseEncoder):
             raise TypeError("Encoder must inherit from BaseEncoder.")
@@ -55,7 +70,12 @@ class ImageEmbedder:
         print(f"Device: {self.device}")
         print(f"Embedding dimension: {self.embedding_dimension}")
         print(f"L2 normalization: {self.normalize}")
-
+        if self.encoder_type == "clip":
+            print(
+                f"Pretrained tag: "
+                f"{getattr(self.encoder, 'selected_pretrained_tag', None)}"
+            )
+ 
     def extract(self, dataset_path, batch_size=32, num_workers=2):
 
         dataset = load_image_dataset(
@@ -118,6 +138,9 @@ class ImageEmbedder:
         metadata = {
             "encoder_type": self.encoder_type,
             "model_name": self.model_name,
+            "pretrained_tag": getattr(
+                self.encoder, "selected_pretrained_tag", None
+            ),
             "embedding_dimension": self.embedding_dimension,
             "number_of_images": len(self.y),
             "number_of_classes": len(self.class_names),
@@ -126,8 +149,7 @@ class ImageEmbedder:
             "preprocessing": getattr(
                 self.encoder, "data_config", None
             )
-        }
-
+} 
         save_embedding_bundle(
             X=self.X,
             y=self.y,

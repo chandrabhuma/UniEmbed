@@ -32,14 +32,42 @@ class CLIPEncoder(BaseEncoder):
         self.load_model()
         self.preprocess()
 
-    def load_model(self):
-        """Load pretrained OpenCLIP model."""
 
-        pretrained_tag = (
-            "openai" if self.pretrained is True
-            else None if self.pretrained is False
-            else self.pretrained
+    def load_model(self):
+        """Load OpenCLIP model with automatic or explicit pretrained-tag selection."""
+
+        available_tags = open_clip.list_pretrained_tags_by_model(
+            self.model_name
         )
+
+        if self.pretrained is False:
+            pretrained_tag = None
+
+        elif self.pretrained is True:
+            if not available_tags:
+                raise ValueError(
+                    f"No pretrained weights available for {self.model_name}."
+                )
+
+            # Prefer OpenAI weights when available.
+            if "openai" in available_tags:
+                pretrained_tag = "openai"
+            else:
+                pretrained_tag = available_tags[0]
+
+        else:
+            pretrained_tag = self.pretrained
+
+            if pretrained_tag not in available_tags:
+                raise ValueError(
+                    f"Pretrained tag '{pretrained_tag}' is unavailable "
+                    f"for '{self.model_name}'. "
+                    f"Available tags: {available_tags}"
+                )
+
+        self.selected_pretrained_tag = pretrained_tag
+
+        print(f"Selected pretrained tag: {pretrained_tag}")
 
         self.model, _, self._preprocess = (
             open_clip.create_model_and_transforms(
@@ -53,6 +81,7 @@ class CLIPEncoder(BaseEncoder):
 
         self.embedding_dimension = self.model.visual.output_dim
 
+
     def preprocess(self):
         """Use OpenCLIP's model-specific validation transform."""
 
@@ -61,6 +90,7 @@ class CLIPEncoder(BaseEncoder):
         self.data_config = {
             "model_name": self.model_name,
             "pretrained": self.pretrained,
+            "pretrained_tag": self.selected_pretrained_tag,
             "preprocessing": "OpenCLIP validation transform"
         }
 
