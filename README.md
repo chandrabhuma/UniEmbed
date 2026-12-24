@@ -28,7 +28,6 @@ It integrates CNN architectures, Vision Transformers, vision-language models, an
 Whether you are working with conventional image classification, transfer learning, representation learning, or downstream machine learning, UniEmbed provides a consistent interface for obtaining image embeddings.
 
 ---
-
 ## ✨ Key Features
 
 - 🔗 **Unified API:** A common interface for extracting embeddings from multiple vision encoder families.
@@ -39,12 +38,11 @@ Whether you are working with conventional image classification, transfer learnin
 - 🎯 **L2 Normalization:** Optional normalization of extracted feature vectors.
 - 🔬 **Configurable Pooling:** Supports CLS-token and mean-patch pooling for DINOv2.
 - 🔍 **Model Discovery:** Explore available model architectures and pretrained weights.
+- 🏷️ **Pretrained Checkpoint Discovery:** List available OpenCLIP pretrained tags and explicitly select the desired checkpoint.
 - 📊 **Model Inspection:** Retrieve model configuration and embedding dimensionality.
 - 💾 **Embedding Storage:** Save embeddings, labels, class names, image paths, and metadata.
 - 🔄 **Downstream Compatibility:** Integrates with traditional machine learning classifiers and other analysis pipelines.
 - 🧩 **Lazy Dependency Loading:** Loads optional encoder frameworks when required.
-
----
 
 ## 🧩 Supported Encoder Families
 
@@ -325,7 +323,11 @@ print(models)
 
 ## 🏷️ Pretrained Weight Discovery
 
-For OpenCLIP, UniEmbed provides a utility to explore available pretrained weight configurations.
+UniEmbed provides utilities to explore available pretrained weights and checkpoint configurations for supported encoder architectures.
+
+**1. Discover pretrained weights**
+
+Use `list_pretrained_weights()` to explore available architecture and pretrained-weight combinations.
 
 ```python
 from uniembed import list_pretrained_weights
@@ -338,10 +340,36 @@ weights = list_pretrained_weights(
 print(weights)
 ```
 
-This returns available architecture and pretrained-tag combinations.
+**2. Discover OpenCLIP pretrained tags**
 
----
+Use `list_pretrained_tags()` to retrieve all available pretrained tags for a specific OpenCLIP architecture.
 
+```python
+from uniembed import list_pretrained_tags
+
+tags = list_pretrained_tags("ViT-B-32-quickgelu")
+
+print("Available pretrained tags:", tags)
+```
+
+**3. Select a specific pretrained checkpoint**
+
+After inspecting the available tags, select the desired checkpoint using `pretrained_tag` in `ImageEmbedder`.
+
+```python
+from uniembed import ImageEmbedder
+
+embedder = ImageEmbedder(
+    model_name="ViT-B-32-quickgelu",
+    encoder_type="clip",
+    pretrained=True,
+    pretrained_tag="metaclip_400m",
+    device="auto",
+    normalize=True
+)
+```
+
+Only the selected checkpoint is downloaded when the model is loaded. Listing available pretrained weights or tags does not download model checkpoints.
 ## 🔬 Model Inspection
 
 Inspect a model before extracting embeddings.
